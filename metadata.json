@@ -1,0 +1,6 @@
+{
+  "name": "Safari Attendance System",
+  "description": "Simple, secure employee attendance and GPS location tracking system for شركة سفاري لحلول الاعمال.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

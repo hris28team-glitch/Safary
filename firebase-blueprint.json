@@ -1,0 +1,285 @@
+{
+  "entities": {
+    "Employee": {
+      "title": "Employee",
+      "description": "Registered company employee record (admin-only access, contains PII).",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Employee full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 254,
+          "description": "Normalized lowercase employee email address (unique)."
+        },
+        "emailHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 hex digest of normalized email."
+        },
+        "department": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Department or team name."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the employee is currently active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["fullName", "email", "emailHash", "department", "isActive", "createdAt", "updatedAt"]
+    },
+    "EmployeeDirectory": {
+      "title": "EmployeeDirectory",
+      "description": "Privacy-preserving email-hash lookup document without email PII or list access.",
+      "type": "object",
+      "properties": {
+        "employeeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Reference ID of the employee document."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Registered employee name shown on attendance confirmation."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Active status mirrored from Employee."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["employeeId", "displayName", "isActive", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance record keyed by {employeeId}_{YYYY-MM-DD} in Africa/Cairo timezone.",
+      "type": "object",
+      "properties": {
+        "employeeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "emailHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "employeeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "attendanceDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "checkIn": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "checkOut": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "checkInLatitude": {
+          "type": "number"
+        },
+        "checkInLongitude": {
+          "type": "number"
+        },
+        "checkInAccuracy": {
+          "type": "number"
+        },
+        "checkOutLatitude": {
+          "type": "number"
+        },
+        "checkOutLongitude": {
+          "type": "number"
+        },
+        "checkOutAccuracy": {
+          "type": "number"
+        },
+        "workingMinutes": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["present", "late", "completed"]
+        },
+        "correctedByAdmin": {
+          "type": "boolean"
+        },
+        "correctionNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["employeeId", "emailHash", "employeeName", "attendanceDate", "checkIn", "status", "correctedByAdmin", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized system administrator linked to Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "AttendanceSettings": {
+      "title": "AttendanceSettings",
+      "description": "Company-wide attendance schedule and GPS policy configuration.",
+      "type": "object",
+      "properties": {
+        "companyName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "workStartTime": {
+          "type": "string",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "workEndTime": {
+          "type": "string",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "gracePeriodMinutes": {
+          "type": "number"
+        },
+        "timezone": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "requireLocation": {
+          "type": "boolean"
+        },
+        "maxAccuracyMeters": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["companyName", "workStartTime", "workEndTime", "gracePeriodMinutes", "timezone", "requireLocation", "maxAccuracyMeters", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit trail for administrator attendance corrections.",
+      "type": "object",
+      "properties": {
+        "attendanceId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "employeeId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "employeeName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "attendanceDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "adminEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "adminUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        },
+        "previousValues": {
+          "type": "object"
+        },
+        "newValues": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["attendanceId", "employeeId", "employeeName", "attendanceDate", "adminEmail", "adminUid", "reason", "previousValues", "newValues", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Admin-only employee directory with full PII."
+    },
+    "/employee_directory/{emailHash}": {
+      "schema": { "$ref": "#/entities/EmployeeDirectory" },
+      "description": "SHA-256 email lookup documents; single-doc get only, no public list."
+    },
+    "/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance records keyed by {employeeId}_{YYYY-MM-DD}."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts."
+    },
+    "/attendance_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AttendanceSettings" },
+      "description": "Attendance configuration (singleton 'default')."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit logs for admin attendance corrections."
+    }
+  }
+}
